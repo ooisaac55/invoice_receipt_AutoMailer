@@ -1,0 +1,230 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Invoice {{ doc.doc_id }}</title>
+
+<style>
+  @page { size: A4; margin: 15mm; }
+
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    color: #111;
+    font-size: 12px;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    background: #2f6296;
+    color: white;
+    padding: 22px 28px;
+  }
+
+  .company-name {
+    font-size: 26px;
+    font-weight: bold;
+  }
+
+  .slogan {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  .title {
+    float: right;
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: -30px;
+  }
+
+  /* ===== Section spacing ===== */
+  .section { margin-top: 22px; }
+
+  .row { display: flex; justify-content: space-between; }
+
+  /* ===== Customer block ===== */
+  .customer {
+    line-height: 1.6;
+  }
+
+  .customer b { font-size: 14px; }
+
+  .meta {
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* ===== Small info boxes ===== */
+  .info-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .info-box {
+    flex: 1;
+    border: 2px solid #2f6296;
+    border-radius: 6px;
+  }
+
+  .info-box .head {
+    background: #2f6296;
+    color: white;
+    padding: 6px;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .info-box .body {
+    height: 26px;
+    padding: 6px;
+  }
+
+  /* ===== Items table ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .items th {
+    background: #2f6296;
+    color: white;
+    padding: 8px;
+    text-align: left;
+  }
+
+  .items td {
+    border: 1px solid #bbb;
+    padding: 8px;
+    height: 22px;
+  }
+
+  .right { text-align: right; }
+
+  /* ===== Totals ===== */
+  .totals {
+    width: 260px;
+    float: right;
+    margin-top: 16px;
+  }
+
+  .totals td {
+    border: 1px solid #999;
+    padding: 6px;
+  }
+
+  .totals .label { text-align: right; font-weight: bold; }
+  .totals .grand { font-weight: bold; font-size: 14px; }
+
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    font-weight: bold;
+    color: #666;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="company-name">{{ company_name }}</div>
+  <div class="slogan">Professional Invoice</div>
+  <div class="title">INVOICE</div>
+</div>
+
+<!-- ===== CUSTOMER + META ===== -->
+<div class="section row">
+
+  <div class="customer">
+    <b>Sold To:</b><br>
+    {{ customer.name }}<br>
+    {{ customer.address }}{% if customer.zip_code %}, {{ customer.zip_code }}{% endif %}<br>
+    {% if customer.phone %}{{ customer.phone }}<br>{% endif %}
+    {{ customer.email }}
+  </div>
+
+  <div class="meta">
+    <b>Invoice #:</b> {{ doc.doc_id }}<br>
+    <b>Invoice Date:</b> {{ doc.issue_date }}<br>
+    <b>Due Date:</b> {{ doc.due_or_paid_date }}
+  </div>
+
+</div>
+
+<!-- ===== SMALL INFO BOXES ===== -->
+<div class="info-row">
+  <div class="info-box">
+    <div class="head">Payment Method</div>
+    <div class="body">—</div>
+  </div>
+
+  <div class="info-box">
+    <div class="head">Reference</div>
+    <div class="body">—</div>
+  </div>
+
+  <div class="info-box">
+    <div class="head">Job</div>
+    <div class="body">—</div>
+  </div>
+</div>
+
+<!-- ===== ITEMS TABLE ===== -->
+<div class="section">
+
+<table class="items">
+  <tr>
+    <th style="width:12%">Qty</th>
+    <th>Detailed Description</th>
+    <th style="width:18%" class="right">Unit Price</th>
+    <th style="width:18%" class="right">Line Total</th>
+  </tr>
+
+  <!-- Single item (current system supports one amount only) -->
+  <tr>
+    <td>1</td>
+    <td>Services / Products Rendered</td>
+    <td class="right">{{ doc.amount }}</td>
+    <td class="right">{{ doc.amount }}</td>
+  </tr>
+
+  <!-- Blank rows for layout -->
+  {% for _ in range(8) %}
+  <tr>
+    <td>&nbsp;</td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+  {% endfor %}
+</table>
+
+</div>
+
+<!-- ===== TOTALS ===== -->
+<table class="totals">
+  <tr>
+    <td class="label">Subtotal</td>
+    <td class="right">{{ doc.amount }}</td>
+  </tr>
+  <tr>
+    <td class="label">Tax</td>
+    <td class="right">—</td>
+  </tr>
+  <tr>
+    <td class="label grand">Total</td>
+    <td class="right grand">{{ doc.amount }}</td>
+  </tr>
+</table>
+
+<div style="clear: both;"></div>
+
+<div class="footer">
+  Thank you for your business!
+</div>
+
+</body>
+</html>

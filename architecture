@@ -1,0 +1,44 @@
+auto_mailer/
+  app/
+    __init__.py
+    main.py                 # entry point
+    cli.py                  # menu + prompts (Rich UI)
+    config.py               # reads env + validates config
+    exceptions.py           # custom exception types
+  models/
+    __init__.py
+    customer.py             # customer data
+    invoice.py              # invoice/receipt shared fields
+    line_item.py            # (optional) itemized billing later
+    email_message.py        # subject/body metadata
+    audit_event.py          # audit log record
+  templates/
+    invoice.html
+    receipt.html
+    email_invoice.txt       # email body template (text)
+    email_receipt.txt       # email body template (text)
+  services/
+    __init__.py
+    input_service.py        # collects + validates user inputs
+    template_service.py     # Jinja2 rendering
+    pdf_service.py          # HTML -> PDF
+    email_service.py        # SMTP send + attachments
+    numbering_service.py    # INV-YYYY-0001 style ids
+    file_service.py         # save PDFs, ensure folders
+    audit_service.py        # write audit log (success/failure)
+  storage/
+    __init__.py
+    paths.py                # output paths (Desktop, output/)
+    state_repo.py           # stores next invoice/receipt number (json)
+    audit_repo.py           # writes audit_log.csv
+  output/
+    invoices/               # generated PDFs
+    receipts/
+  tests/
+    test_numbering.py
+    test_template_render.py
+    test_audit_log.py
+  .env.example
+  .gitignore
+  README.md
+  requirements.txt

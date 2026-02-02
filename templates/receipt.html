@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Payment Receipt - {{ doc.doc_id }}</title>
+  <style>
+    /* Page + typography */
+    @page { size: A4; margin: 14mm; }
+    body { font-family: Arial, sans-serif; color: #111; font-size: 12px; margin: 0; }
+    .muted { color: #6b7280; }
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .bold { font-weight: bold; }
+
+    /* Layout blocks */
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; }
+    .brand { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .brand-sub { line-height: 1.35; }
+    .title { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #cbd5e1; }
+    .divider { height: 2px; background: #e5e7eb; margin: 10px 0 14px; }
+
+    .two-col { display: flex; gap: 18px; }
+    .box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; flex: 1; min-height: 72px; }
+    .box h3 { margin: 0 0 6px; font-size: 12px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    .meta th, .meta td { border: 1px solid #111; padding: 6px 8px; font-size: 11px; }
+    .meta th { background: #e5eff5; text-align: center; }
+
+    .items th, .items td { border: 1px solid #111; padding: 7px 8px; }
+    .items th { background: #e5eff5; font-size: 11px; text-align: left; }
+    .items td { height: 18px; }
+    .stripe { background: #f3f4f6; }
+
+    .totals-wrap { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .totals { width: 260px; }
+    .totals td { padding: 6px 8px; border: 1px solid #111; }
+    .totals .label { text-align: right; font-weight: 700; }
+    .totals .val { text-align: right; }
+    .totals .grand { font-size: 13px; font-weight: 800; }
+
+    .notes { margin-top: 10px; display: flex; gap: 18px; }
+    .notes .note-box { flex: 1; }
+    .notes .note-area { border: 1px dashed #9ca3af; border-radius: 8px; height: 68px; padding: 8px; }
+
+    .pay-detail { margin-top: 10px; }
+    .pay-detail th, .pay-detail td { border: 1px solid #111; padding: 7px 8px; }
+    .pay-detail th { background: #e5eff5; font-size: 11px; }
+
+    .footer { margin-top: 16px; padding: 10px; background: #f3f4f6; border-radius: 8px; font-style: italic; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <div class="topbar">
+    <div>
+      <div class="brand">{{ company_name }}</div>
+      <div class="brand-sub muted">
+        <!-- Optional: keep these as static placeholders or customize later -->
+        {% if customer.phone %}Phone: {{ customer.phone }}<br/>{% endif %}
+
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="title">PAYMENT RECEIPT</div>
+      <div style="margin-top: 10px;">
+        <div><span class="bold">DATE:</span> {{ doc.due_or_paid_date }}</div>
+        <div><span class="bold">RECEIPT #:</span> {{ doc.doc_id }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Bill To / Ship To -->
+  <div class="two-col">
+    <div class="box">
+      <h3>Bill To:</h3>
+      <div class="bold">{{ customer.name }}</div>
+      <div>
+        {{ customer.address }}{% if customer.zip_code %}, {{ customer.zip_code }}{% endif %}
+      </div>
+      <div class="muted">Email: {{ customer.email }}</div>
+    </div>
+
+    <div class="box">
+      <h3>Ship To:</h3>
+      <!-- If you don't collect ship_to separately yet, reuse customer info -->
+      <div class="bold">{{ customer.name }}</div>
+      <div>
+        {{ customer.address }}{% if customer.zip_code %}, {{ customer.zip_code }}{% endif %}
+      </div>
+      <div class="muted">Email: {{ customer.email }}</div>
+    </div>
+  </div>
+
+  <div style="height: 10px;"></div>
+
+  <!-- Meta row (kept like template, even if you don't collect these yet) -->
+  <table class="meta">
+    <tr>
+      <th>P.O. #</th>
+      <th>Sales Rep. Name</th>
+      <th>Ship Date</th>
+      <th>Ship Via</th>
+      <th>Terms</th>
+      <th>Due Date</th>
+    </tr>
+    <tr>
+      <td class="center muted">—</td>
+      <td class="center muted">—</td>
+      <td class="center muted">—</td>
+      <td class="center muted">—</td>
+      <td class="center muted">—</td>
+      <td class="center">{{ doc.due_or_paid_date }}</td>
+    </tr>
+  </table>
+
+  <div style="height: 10px;"></div>
+
+  <!-- Items table (for now: one line item; later you can add real line items) -->
+  <table class="items">
+    <tr>
+      <th style="width: 18%;">Product ID</th>
+      <th>Description</th>
+      <th style="width: 10%;" class="right">Quantity</th>
+      <th style="width: 14%;" class="right">Unit Price</th>
+      <th style="width: 14%;" class="right">Line Total</th>
+    </tr>
+
+    <!-- Row 1: Use current fields -->
+    <tr class="stripe">
+      <td class="muted">—</td>
+      <td>Payment Received</td>
+      <td class="right">1</td>
+      <td class="right">{{ doc.amount }}</td>
+      <td class="right">{{ doc.amount }}</td>
+    </tr>
+
+    <!-- Extra blank rows to match the template feel -->
+    {% for _ in range(6) %}
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td class="right">&nbsp;</td>
+      <td class="right">&nbsp;</td>
+      <td class="right">&nbsp;</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <!-- Totals box (simple for now) -->
+  <div class="totals-wrap">
+    <table class="totals">
+      <tr>
+        <td class="label">SUBTOTAL</td>
+        <td class="val">{{ doc.amount }}</td>
+      </tr>
+      <tr>
+        <td class="label">TAX</td>
+        <td class="val muted">—</td>
+      </tr>
+      <tr>
+        <td class="label">SHIPPING &amp; HANDLING</td>
+        <td class="val muted">—</td>
+      </tr>
+      <tr>
+        <td class="label grand">TOTAL</td>
+        <td class="val grand">{{ doc.amount }}</td>
+      </tr>
+      <tr>
+        <td class="label">PAID</td>
+        <td class="val">{{ doc.amount }}</td>
+      </tr>
+      <tr>
+        <td class="label grand">TOTAL DUE</td>
+        <td class="val grand">0.00</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Notes + Payment Detail -->
+  <div class="notes">
+    <div class="note-box">
+      <div class="bold">NOTES:</div>
+      <div class="note-area muted">Thank you for your payment.</div>
+    </div>
+  </div>
+
+  <div class="pay-detail">
+    <div class="bold" style="margin: 10px 0 6px;">PAYMENT DETAIL</div>
+    <table>
+      <tr>
+        <th style="width: 16%;">DATE</th>
+        <th style="width: 16%;" class="right">TOTAL</th>
+        <th style="width: 16%;">TYPE</th>
+        <th>NOTES</th>
+        <th style="width: 22%;">CHECK/MONEY ORDER#</th>
+      </tr>
+      <tr>
+        <td>{{ doc.due_or_paid_date }}</td>
+        <td class="right">{{ doc.amount }}</td>
+        <td class="muted">—</td>
+        <td class="muted">Payment received via email receipt automation</td>
+        <td class="muted">—</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="footer center">
+    THANK YOU FOR YOUR BUSINESS!
+  </div>
+
+</body>
+</html>

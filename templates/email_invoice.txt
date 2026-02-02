@@ -1,0 +1,9 @@
+Hello {{ customer.name }},
+
+Please find your invoice {{ doc.doc_id }} attached.
+
+Amount: {{ doc.amount }}
+Due Date: {{ doc.due_or_paid_date }}
+
+Thank you,
+{{ company_name }}

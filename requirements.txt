@@ -1,0 +1,6 @@
+rich
+jinja2
+python-dotenv
+playwright
+certifi
+pytest

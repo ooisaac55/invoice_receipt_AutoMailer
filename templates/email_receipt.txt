@@ -1,0 +1,9 @@
+Hello {{ customer.name }},
+
+Thank you for your payment. Your receipt {{ doc.doc_id }} is attached.
+
+Amount Paid: {{ doc.amount }}
+Payment Date: {{ doc.due_or_paid_date }}
+
+Best regards,
+{{ company_name }}
